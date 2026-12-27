@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "WatchTracker - Anime, Manga & Series Tracker"
+  },
+  "extDescription": {
+    "message": "Track anime, manga, TV series and movies you watch with a confirmation popup and a private local dashboard."
+  },
+  "actionTitle": {
+    "message": "WatchTracker Dashboard"
+  }
+}

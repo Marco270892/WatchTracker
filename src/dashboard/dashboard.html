@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WatchTracker - I Miei Anime e Serie</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navbar Superiore -->
+    <header class="navbar">
+      <div class="nav-left">
+        <div class="logo">
+          <span class="logo-icon">📺</span>
+          <div class="logo-text">
+            <h2>WatchTracker</h2>
+            <span>Anime • Manga • Serie TV • Film</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="btnAddManual" class="btn btn-primary">
+          <span class="btn-icon">➕</span> Aggiungi
+        </button>
+        <button id="btnStats" class="btn btn-outline btn-compact" title="Statistiche">
+          <span>📊</span>
+        </button>
+        <button id="btnSettings" class="btn btn-outline btn-compact" title="Impostazioni e Strumenti">
+          <span>⚙️</span>
+        </button>
+        <button id="btnSecretToggle" class="btn btn-outline btn-compact btn-secret-lock" title="Area riservata (Ctrl+Shift+H)" aria-label="Area riservata">
+          <span id="secretLockIcon">🔒</span>
+        </button>
+        <input type="file" id="fileImportInput" accept=".json" style="display: none;">
+      </div>
+    </header>
+
+    <!-- Statistiche Interattive (Clicca per filtrare subito) -->
+    <section class="stats-grid">
+      <div class="stat-card clickable-stat" data-stat-filter="in_corso" title="Mostra tutti i titoli in corso">
+        <div class="stat-icon watching-icon">⏳</div>
+        <div class="stat-info">
+          <span class="stat-label">In Corso</span>
+          <h3 id="statWatching">0</h3>
+        </div>
+      </div>
+      <div class="stat-card clickable-stat" data-stat-filter="manga" title="Mostra solo i Manga">
+        <div class="stat-icon manga-icon">📖</div>
+        <div class="stat-info">
+          <span class="stat-label">Manga</span>
+          <h3 id="statManga">0</h3>
+        </div>
+      </div>
+      <div class="stat-card clickable-stat" data-stat-filter="anime" title="Mostra solo gli Anime">
+        <div class="stat-icon anime-icon">⛩️</div>
+        <div class="stat-info">
+          <span class="stat-label">Anime</span>
+          <h3 id="statAnime">0</h3>
+        </div>
+      </div>
+      <div class="stat-card clickable-stat" data-stat-filter="serie" title="Mostra solo le Serie TV">
+        <div class="stat-icon serie-icon">📺</div>
+        <div class="stat-info">
+          <span class="stat-label">Serie TV</span>
+          <h3 id="statSeries">0</h3>
+        </div>
+      </div>
+      <div class="stat-card clickable-stat" data-stat-filter="film" title="Mostra solo i Film">
+        <div class="stat-icon film-icon">🎬</div>
+        <div class="stat-info">
+          <span class="stat-label">Film</span>
+          <h3 id="statFilms">0</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra di Ricerca e Filtri (Pulita e minimale) -->
+    <div class="toolbar">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cerca per titolo, tag o note...">
+          <button id="btnClearSearch" class="btn-clear-search hidden" title="Cancella ricerca">&times;</button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="sort-box">
+            <label for="sortSelect">Ordina:</label>
+            <select id="sortSelect">
+              <option value="recent">Più Recenti</option>
+              <option value="added_desc">Aggiunti di recente</option>
+              <option value="rating_desc">Voto più alto</option>
+              <option value="progress_desc">Completamento (%)</option>
+              <option value="title_asc">Nome (A - Z)</option>
+              <option value="title_desc">Nome (Z - A)</option>
+              <option value="episode_desc">Episodio più alto</option>
+            </select>
+          </div>
+
+          <div class="toolbar-quick-tools">
+            <button type="button" id="btnRandomPick" class="tool-icon-btn" title="Scegli un titolo a caso">🎲</button>
+            <button type="button" id="btnCalendar" class="tool-icon-btn" title="Calendario settimanale uscite">📅</button>
+          </div>
+
+          <!-- Toggle Vista Griglia / Lista -->
+          <div class="view-toggle">
+            <button id="btnViewGrid" class="view-btn active" title="Vista a griglia">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="0" y="9" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="9" width="7" height="7" rx="1.5"/>
+              </svg>
+            </button>
+            <button id="btnViewList" class="view-btn" title="Vista a lista">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="1" width="16" height="2.5" rx="1.25"/>
+                <rect x="0" y="6.5" width="16" height="2.5" rx="1.25"/>
+                <rect x="0" y="12" width="16" height="2.5" rx="1.25"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-tabs">
+        <div class="tabs-filter" id="filterTabs">
+          <button class="tab-btn active" data-filter="in_corso">⏳ In Corso</button>
+          <button class="tab-btn" data-filter="preferiti">❤️ Preferiti</button>
+          <button class="tab-btn" data-filter="da_vedere">📌 Da vedere</button>
+          <button class="tab-btn" data-filter="in_pausa">⏸️ In pausa</button>
+          <button class="tab-btn" data-filter="completato">✅ Completati</button>
+          <button class="tab-btn" data-filter="all">Tutti</button>
+        </div>
+
+        <div class="sort-box toolbar-site-filter">
+          <label for="platformFilter">Sito:</label>
+          <select id="platformFilter">
+            <option value="all">Tutti</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifica / Toast di stato -->
+    <div id="toastNotification" class="toast hidden"></div>
+
+    <!-- Banner Sezione Nascosta (visibile solo quando sbloccata) -->
+    <div id="secretSectionBanner" class="secret-banner hidden">
+      <div class="secret-banner-left">
+        <span class="secret-banner-badge">🔞 Sezione Nascosta</span>
+        <span id="secretCountBadge" class="secret-banner-count">0 titoli</span>
+      </div>
+      <div class="secret-banner-actions">
+        <button type="button" id="btnSetSecretPin" class="btn btn-outline btn-compact">
+          <span>🔑</span> <span id="secretPinBtnLabel">Imposta PIN</span>
+        </button>
+        <button type="button" id="btnLockSecret" class="btn btn-secondary btn-compact">
+          <span>🙈</span> Nascondi e Blocca
+        </button>
+      </div>
+    </div>
+
+    <!-- Griglia dei Titoli -->
+    <main class="content-area">
+      <div id="cardsGrid" class="cards-grid">
+        <!-- Generato via JavaScript -->
+      </div>
+
+      <!-- Stato vuoto -->
+      <div id="emptyState" class="empty-view hidden">
+        <div class="empty-icon">🍿</div>
+        <h3>Nessun titolo trovato</h3>
+        <p>Non hai ancora visualizzazioni registrate o nessun titolo corrisponde alla ricerca.<br>
+        Clicca su <strong>"Sincronizza Cronologia Chrome"</strong> in alto per importare lo storico!</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Aggiungi / Modifica Titolo -->
+  <div id="editModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modifica Avanzamento</h3>
+        <button id="modalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editKey">
+        <div class="form-group">
+          <label for="formTitle">Titolo Opera</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="formTitle" required placeholder="Es. Attack on Titan, Breaking Bad, Inception..." style="flex: 1;">
+            <button type="button" id="btnAutoFetchPoster" class="btn btn-secondary" style="white-space: nowrap; font-size: 12px; padding: 0 12px;" title="Cerca locandina ed episodi in automatico">
+              🔍 Cerca Locandina
+            </button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formPlatform">Piattaforma</label>
+            <select id="formPlatform">
+              <option value="AnimeSaturn">AnimeSaturn (⛩️)</option>
+              <option value="MangaWorld">MangaWorld (📖)</option>
+              <option value="MangaWorldAdult" class="secret-only-opt" hidden>MangaWorldAdult (🔞)</option>
+              <option value="HentaiSaturn" class="secret-only-opt" hidden>HentaiSaturn (🔞)</option>
+              <option value="StreamingCommunity">StreamingCommunity (🎬)</option>
+              <option value="AnimeWorld">AnimeWorld (🌍)</option>
+              <option value="AnimeUnity">AnimeUnity (🌸)</option>
+              <option value="MangaDex">MangaDex (📖)</option>
+              <option value="Crunchyroll">Crunchyroll (🟠)</option>
+              <option value="Netflix">Netflix (🔴)</option>
+              <option value="Prime Video">Prime Video (🔵)</option>
+              <option value="Disney+">Disney+ (✨)</option>
+              <option value="CB01">CB01 (🍿)</option>
+              <option value="Altadefinizione">Altadefinizione (🎥)</option>
+              <option value="RaiPlay">RaiPlay (📺)</option>
+              <option value="Altro">Altro / Manuale (⭐)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="formType">Tipologia</label>
+            <select id="formType">
+              <option value="anime">Anime (⛩️)</option>
+              <option value="manga">Manga / Webtoon (📖)</option>
+              <option value="hentai" class="secret-only-opt" hidden>Manga 18+ / Hentai (🔞)</option>
+              <option value="serie">Serie TV (📺)</option>
+              <option value="film">Film (🎬)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="formStatus">Stato</label>
+            <select id="formStatus">
+              <option value="in_corso">In Corso</option>
+              <option value="da_vedere">Da vedere / Da leggere</option>
+              <option value="completato">Completato / Visto</option>
+              <option value="in_pausa">In Pausa / Abbandonato</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" id="seasonEpisodeRow">
+          <div class="form-group">
+            <label for="formSeason">Stagione</label>
+            <input type="number" id="formSeason" min="1" placeholder="1">
+          </div>
+          <div class="form-group">
+            <label for="formEpisode">Episodio Visto</label>
+            <input type="number" id="formEpisode" min="0" placeholder="Es. 7">
+          </div>
+          <div class="form-group">
+            <label for="formTotalEpisodes">Totale Episodi</label>
+            <input type="number" id="formTotalEpisodes" min="1" placeholder="Es. 24 (opzionale)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="formUrl">Link Streaming / Episodio (opzionale)</label>
+          <input type="url" id="formUrl" placeholder="https://... (lascia vuoto se non hai il link)">
+        </div>
+        <div class="form-group">
+          <label for="formPoster">Locandina / Copertina (URL, carica dal PC o incolla con Ctrl+V)</label>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" id="formPoster" placeholder="https://... oppure incolla un'immagine" style="flex: 1;">
+            <button type="button" id="btnUploadPoster" class="btn btn-outline btn-compact" title="Carica immagine dal PC">📁</button>
+            <input type="file" id="formPosterFile" accept="image/*" style="display: none;">
+            <div id="posterPreviewContainer" style="width: 48px; height: 64px; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); flex-shrink: 0;">
+              <span id="posterPreviewPlaceholder" style="font-size: 20px; opacity: 0.5;">🖼️</span>
+              <img id="posterPreviewImg" src="" alt="Anteprima" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="formTags">Tag / Generi (separati da virgola)</label>
+          <input type="text" id="formTags" placeholder="Es. azione, isekai, capolavoro, da rivedere">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formRating">Voto (1–10)</label>
+            <input type="number" id="formRating" min="1" max="10" step="0.5" placeholder="Es. 8.5">
+          </div>
+          <div class="form-group">
+            <label for="formReleaseDay">Giorno di uscita</label>
+            <input type="text" id="formReleaseDay" placeholder="Es. Sabato, Ogni 2 settimane">
+          </div>
+          <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 10px;">
+            <label class="checkbox-inline" for="formFavorite">
+              <input type="checkbox" id="formFavorite">
+              <span>❤️ Preferito</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="formNotes">Note personali (opzionale)</label>
+          <textarea id="formNotes" rows="2" placeholder="Es. ricominciare dalla stagione 2, arco narrativo preferito..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelEdit" class="btn btn-secondary">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva Modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Report Scansione Cronologia con Scelta Interattiva -->
+  <div id="syncReportModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="syncReportTitle">📋 Report Cronologia Rilevata</h3>
+          <p id="syncReportSubtitle" style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">
+            Seleziona quali titoli recuperare e quali lasciare indietro. Le scelte vengono salvate per le prossime scansioni.
+          </p>
+        </div>
+        <button id="syncReportClose" class="modal-close-btn">&times;</button>
+      </div>
+
+      <div class="sync-report-toolbar">
+        <div class="sync-report-stats">
+          <span id="syncReportCountBadge" class="badge-platform">0 titoli rilevati</span>
+        </div>
+        <div class="sync-report-actions-quick">
+          <button type="button" id="btnSelectAllSync" class="btn btn-outline" style="font-size: 11px; padding: 5px 10px;">
+            ✓ Seleziona Tutti
+          </button>
+          <button type="button" id="btnDeselectAllSync" class="btn btn-outline" style="font-size: 11px; padding: 5px 10px;">
+            ✗ Deseleziona Tutti
+          </button>
+        </div>
+      </div>
+
+      <div id="syncReportList" class="sync-report-list">
+        <!-- Voci generate dinamicamente -->
+      </div>
+
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button type="button" id="btnCancelSyncReport" class="btn btn-secondary">Annulla</button>
+        <button type="button" id="btnConfirmSyncReport" class="btn btn-primary">
+          💾 Recupera Selezionati (0)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN Sezione Nascosta -->
+  <div id="secretPinModal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3 id="secretPinModalTitle">🔒 Area Riservata</h3>
+        <button id="secretPinClose" class="modal-close-btn">&times;</button>
+      </div>
+      <form id="secretPinForm">
+        <p id="secretPinModalDesc" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+          Inserisci il PIN per aprire la sezione nascosta.
+        </p>
+        <div class="form-group">
+          <label for="secretPinInput" id="secretPinLabel">PIN</label>
+          <input type="password" id="secretPinInput" placeholder="Inserisci PIN..." autocomplete="off">
+        </div>
+        <div class="modal-actions" style="margin-top: 16px;">
+          <button type="button" id="btnRemoveSecretPin" class="btn btn-outline hidden" style="margin-right: auto;">Rimuovi PIN</button>
+          <button type="button" id="btnCancelSecretPin" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btnSubmitSecretPin" class="btn btn-primary">Sblocca</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Dettagli Opera in Sovraimpressione -->
+  <div id="detailModal" class="modal-overlay hidden">
+    <div class="detail-modal-card">
+      <div id="detailModalBg" class="detail-modal-bg"></div>
+      <button id="detailModalClose" class="detail-close-btn" title="Chiudi">&times;</button>
+      <div class="detail-modal-content">
+        <div class="detail-poster-wrap">
+          <img id="detailPosterImg" src="" alt="Copertina" class="detail-poster-img">
+          <div id="detailPosterPlaceholder" class="detail-poster-placeholder">📺</div>
+        </div>
+        <div class="detail-info">
+          <div class="detail-badges">
+            <span id="detailTypeBadge" class="badge-platform">Anime</span>
+            <span id="detailStatusBadge" class="badge-status in_corso">In corso</span>
+            <span id="detailReleaseBadge" class="badge-release hidden">📅 -</span>
+          </div>
+          <div class="detail-title-row">
+            <h2 id="detailTitle" class="detail-title">Titolo Opera</h2>
+            <button type="button" id="detailBtnFavorite" class="detail-fav-btn" title="Aggiungi/rimuovi dai preferiti">🤍</button>
+          </div>
+          <p id="detailPlatformText" class="detail-platform-text">Piattaforma</p>
+
+          <div class="detail-rating-row">
+            <span class="progress-label">Voto:</span>
+            <div id="detailStars" class="detail-stars" aria-label="Valutazione"></div>
+            <span id="detailRatingValue" class="detail-rating-val">-</span>
+          </div>
+
+          <div id="detailProgressSection" class="detail-progress-box">
+            <!-- Generato dinamicamente -->
+          </div>
+
+          <div id="detailNotesBox" class="detail-notes-box hidden">
+            <span class="progress-label">Note personali</span>
+            <p id="detailNotesText" class="detail-notes-text"></p>
+          </div>
+
+          <div id="detailTagsRow" class="detail-tags-row hidden"></div>
+
+          <p id="detailLastVisit" class="detail-last-visit">Ultima visione: -</p>
+
+          <div class="detail-actions">
+            <a id="detailBtnPlay" href="#" target="_blank" class="btn-play-action detail-btn-play">
+              <span>▶</span> <span id="detailPlayText">Continua</span>
+            </a>
+            <button type="button" id="detailBtnComplete" class="btn-icon-action detail-icon-btn" title="Segna come completato">✅</button>
+            <button type="button" id="detailBtnEdit" class="btn-icon-action detail-icon-btn" title="Modifica">✏️</button>
+            <button type="button" id="detailBtnDelete" class="btn-icon-action detail-icon-btn" title="Elimina">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Statistiche -->
+  <div id="statsModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3>📊 Statistiche Personali</h3>
+        <button id="statsModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <div id="statsModalBody" class="stats-modal-body">
+        <!-- Generato dinamicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backup & Esportazione -->
+  <div id="backupModal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>💾 Backup & Esportazione</h3>
+        <button id="backupModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="backup-modal-body">
+        <label class="checkbox-inline" for="chkBackupIncludeSecret" style="margin-bottom: 14px;">
+          <input type="checkbox" id="chkBackupIncludeSecret">
+          <span>Includi anche i titoli della sezione nascosta (18+)</span>
+        </label>
+        <p id="backupReminderText" class="backup-reminder-text"></p>
+        <div class="backup-actions-grid">
+          <button type="button" id="btnExportJson" class="btn btn-primary">💾 Scarica Backup JSON</button>
+          <button type="button" id="btnExportCsv" class="btn btn-secondary">📄 Esporta CSV (Excel)</button>
+          <button type="button" id="btnExportTxt" class="btn btn-outline">📝 Esporta Lista Testo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Calendario Settimanale -->
+  <div id="calendarModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3>📅 Calendario Uscite Settimanali</h3>
+        <button id="calendarModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <div id="calendarModalBody" class="calendar-modal-body">
+        <!-- Generato dinamicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cambio Dominio in Blocco -->
+  <div id="domainModal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>🔗 Cambio Dominio Link in Blocco</h3>
+        <button id="domainModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <form id="domainSwapForm">
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.45;">
+          Utile quando un sito di streaming cambia indirizzo (es. da <code>animesaturn.net</code> a <code>animesaturn.cx</code>). Aggiorna tutti i link salvati in un clic.
+        </p>
+        <div class="form-group">
+          <label for="oldDomainInput">Vecchio dominio</label>
+          <input type="text" id="oldDomainInput" required placeholder="Es. animesaturn.net">
+        </div>
+        <div class="form-group">
+          <label for="newDomainInput">Nuovo dominio</label>
+          <input type="text" id="newDomainInput" required placeholder="Es. animesaturn.cx">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCheckLinks" class="btn btn-outline" style="margin-right: auto;">🔎 Controlla link</button>
+          <button type="button" id="btnCancelDomain" class="btn btn-secondary">Annulla</button>
+          <button type="submit" class="btn btn-primary">Aggiorna Link</button>
+        </div>
+        <div id="linkCheckResult" class="link-check-result hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tema e Densità -->
+  <div id="themeModal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>🎨 Tema e Densità Card</h3>
+        <button id="themeModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="theme-modal-body">
+        <div class="theme-group">
+          <span class="progress-label">Colore d'accento</span>
+          <div class="theme-swatches" id="themeSwatches">
+            <button type="button" class="theme-swatch" data-accent="violet" style="--sw:#8b5cf6" title="Viola">Viola</button>
+            <button type="button" class="theme-swatch" data-accent="cyan" style="--sw:#06b6d4" title="Ciano">Ciano</button>
+            <button type="button" class="theme-swatch" data-accent="emerald" style="--sw:#10b981" title="Verde">Verde</button>
+            <button type="button" class="theme-swatch" data-accent="pink" style="--sw:#ec4899" title="Rosa">Rosa</button>
+          </div>
+        </div>
+        <div class="theme-group">
+          <span class="progress-label">Dimensione card in griglia</span>
+          <div class="density-options" id="densityOptions">
+            <button type="button" class="btn btn-outline btn-compact density-btn" data-density="compact">Compatto</button>
+            <button type="button" class="btn btn-outline btn-compact density-btn" data-density="normal">Normale</button>
+            <button type="button" class="btn btn-outline btn-compact density-btn" data-density="large">Grande</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Impostazioni e Strumenti -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>⚙️ Impostazioni e Strumenti</h3>
+        <button id="settingsModalClose" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="settings-modal-body">
+        <!-- Sezione Strumenti rapidi -->
+        <div class="settings-section-box">
+          <span class="progress-label">Strumenti e Aspetto</span>
+          <div class="settings-tools-grid">
+            <button type="button" id="btnTheme" class="btn btn-outline btn-compact">🎨 Tema e card</button>
+            <button type="button" id="btnRepairCovers" class="btn btn-outline btn-compact">🖼️ Ripara copertine</button>
+            <button type="button" id="btnDomainSwap" class="btn btn-outline btn-compact">🔗 Dominio / Link</button>
+            <button type="button" id="btnSyncHistory" class="btn btn-secondary btn-compact">🔄 Scansiona cronologia</button>
+          </div>
+        </div>
+
+        <!-- Sezione Backup e Importazione -->
+        <div class="settings-section-box">
+          <span class="progress-label">Backup e Importazione</span>
+          <div class="settings-tools-grid">
+            <button type="button" id="btnExport" class="btn btn-outline btn-compact">💾 Backup / Esporta</button>
+            <button type="button" id="btnImport" class="btn btn-outline btn-compact">📥 Importa JSON</button>
+            <button type="button" id="btnImportMal" class="btn btn-outline btn-compact">📥 MyAnimeList (XML)</button>
+            <button type="button" id="btnImportAnilist" class="btn btn-outline btn-compact">📥 AniList (JSON)</button>
+          </div>
+          <input type="file" id="malImportInput" accept=".xml" style="display: none;">
+          <input type="file" id="anilistImportInput" accept=".json" style="display: none;">
+        </div>
+
+        <!-- Sezione Popup e Notifiche -->
+        <div class="settings-section-box" style="display: flex; flex-direction: column; gap: 10px;">
+          <span class="progress-label">Popup e Notifiche</span>
+          <label class="checkbox-inline" for="chkPopupEnabled">
+            <input type="checkbox" id="chkPopupEnabled" checked>
+            <span>Abilita popup di conferma automatico sui siti supportati</span>
+          </label>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="disabledHostsInput">Siti disabilitati (un dominio per riga)</label>
+            <textarea id="disabledHostsInput" rows="2" placeholder="Es. netflix.com&#10;primevideo.com"></textarea>
+          </div>
+
+          <label class="checkbox-inline" for="chkReleaseNotify">
+            <input type="checkbox" id="chkReleaseNotify">
+            <span>Avviso notifica quando apri la dashboard e c'è un'uscita oggi</span>
+          </label>
+        </div>
+
+        <div class="settings-storage-box">
+          <span class="progress-label">Spazio usato in locale</span>
+          <strong id="storageUsageText">Calcolo in corso...</strong>
+        </div>
+
+        <p class="settings-disclaimer">
+          WatchTracker è un tracker/segnaposto personale locale: non ospita né fornisce streaming. Tutti i dati restano salvati nel tuo browser.
+        </p>
+
+        <div class="modal-actions" style="margin-top: 4px;">
+          <button type="button" id="btnResetAllData" class="btn btn-outline" style="margin-right: auto; color: #f87171; border-color: rgba(248, 113, 113, 0.4);">🗑️ Reset completo</button>
+          <button type="button" id="btnCancelSettings" class="btn btn-secondary">Chiudi</button>
+          <button type="button" id="btnSaveSettings" class="btn btn-primary">Salva Impostazioni</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/parser.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

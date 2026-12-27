@@ -1,0 +1,124 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "it",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "optional_permissions": [
+    "history",
+    "notifications"
+  ],
+  "host_permissions": [
+    "*://*.animesaturn.cx/*",
+    "*://*.animesaturn.net/*",
+    "*://*.animesaturn.co/*",
+    "*://*.animesaturn.ac/*",
+    "*://*.animesaturn.tv/*",
+    "*://*.animeworld.so/*",
+    "*://*.animeworld.ac/*",
+    "*://*.animeworld.tv/*",
+    "*://*.animeunity.so/*",
+    "*://*.animeunity.to/*",
+    "*://*.animeunity.ch/*",
+    "*://*.crunchyroll.com/*",
+    "*://*.streamingcommunity.computer/*",
+    "*://*.streamingcommunity.click/*",
+    "*://*.streamingcommunity.buzz/*",
+    "*://*.streamingcommunity.prof/*",
+    "*://*.streamingcommunity.cz/*",
+    "*://*.streamingcommunityz.com/*",
+    "*://*.mangaworld.mx/*",
+    "*://*.mangaworld.nz/*",
+    "*://*.mangaworld.ac/*",
+    "*://*.mangaworld.so/*",
+    "*://*.mangaworld.in/*",
+    "*://*.mangaworldadult.net/*",
+    "*://*.mangaworldadult.com/*",
+    "*://*.mangaworldadult.mx/*",
+    "*://*.hentaisaturn.tv/*",
+    "*://*.hentaisaturn.cx/*",
+    "*://*.mangadex.org/*",
+    "*://*.cb01.uno/*",
+    "*://*.cb01.net/*",
+    "*://*.altadefinizione.autos/*",
+    "*://*.eurostreaming.my/*",
+    "*://*.netflix.com/*",
+    "*://*.primevideo.com/*",
+    "*://*.disneyplus.com/*",
+    "*://*.raiplay.it/*",
+    "https://kitsu.io/*",
+    "https://api.jikan.moe/*",
+    "https://api.tvmaze.com/*",
+    "https://itunes.apple.com/*"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.animesaturn.cx/*",
+        "*://*.animesaturn.net/*",
+        "*://*.animesaturn.co/*",
+        "*://*.animesaturn.ac/*",
+        "*://*.animesaturn.tv/*",
+        "*://*.animeworld.so/*",
+        "*://*.animeworld.ac/*",
+        "*://*.animeworld.tv/*",
+        "*://*.animeunity.so/*",
+        "*://*.animeunity.to/*",
+        "*://*.animeunity.ch/*",
+        "*://*.crunchyroll.com/*",
+        "*://*.streamingcommunity.computer/*",
+        "*://*.streamingcommunity.click/*",
+        "*://*.streamingcommunity.buzz/*",
+        "*://*.streamingcommunity.prof/*",
+        "*://*.streamingcommunity.cz/*",
+        "*://*.streamingcommunityz.com/*",
+        "*://*.mangaworld.mx/*",
+        "*://*.mangaworld.nz/*",
+        "*://*.mangaworld.ac/*",
+        "*://*.mangaworld.so/*",
+        "*://*.mangaworld.in/*",
+        "*://*.mangaworldadult.net/*",
+        "*://*.mangaworldadult.com/*",
+        "*://*.mangaworldadult.mx/*",
+        "*://*.hentaisaturn.tv/*",
+        "*://*.hentaisaturn.cx/*",
+        "*://*.mangadex.org/*",
+        "*://*.cb01.uno/*",
+        "*://*.cb01.net/*",
+        "*://*.altadefinizione.autos/*",
+        "*://*.eurostreaming.my/*",
+        "*://*.netflix.com/*",
+        "*://*.primevideo.com/*",
+        "*://*.disneyplus.com/*",
+        "*://*.raiplay.it/*"
+      ],
+      "js": ["src/shared/parser.js", "src/content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "src/dashboard/dashboard.html"
+}
